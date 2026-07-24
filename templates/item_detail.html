@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ item['title'] }}{% endblock %}
+{% block content %}
+<div class="card">
+  {% if item['image'] %}
+    <img src="{{ url_for('uploaded_file', name=item['image']) }}" style="max-width:100%;border-radius:8px" alt="">
+  {% endif %}
+  <h2>{{ item['title'] }}{% if item['is_blocked'] %} <span class="muted">(차단됨)</span>{% endif %}</h2>
+  <div class="price" style="font-size:20px">{{ item['price'] }}원</div>
+  <p class="muted">판매자: {{ item['seller'] }} · {{ item['created_at'] }}</p>
+  <p style="white-space:pre-wrap">{{ item['description'] }}</p>
+
+  {% if me %}
+  <div style="display:flex;gap:8px;margin-top:8px">
+    {% if me['id'] == item['seller_id'] or me['is_admin'] %}
+      <form method="post" action="{{ url_for('item_delete', item_id=item['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="danger" type="submit">삭제</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('report') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="target_type" value="item">
+      <input type="hidden" name="target_id" value="{{ item['id'] }}">
+      <input type="hidden" name="reason" value="부적절한 상품">
+      <button class="gray" type="submit">신고</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>댓글 ({{ comments|length }})</h3>
+  {% for c in comments %}
+    <div style="border-bottom:1px solid #eee;padding:8px 0">
+      <strong>{{ c['author'] }}</strong> <span class="muted">{{ c['created_at'] }}</span>
+      <div style="white-space:pre-wrap">{{ c['content'] }}</div>
+    </div>
+  {% else %}
+    <p class="muted">첫 댓글을 남겨보세요.</p>
+  {% endfor %}
+
+  {% if me %}
+  <form method="post" action="{{ url_for('add_comment', item_id=item['id']) }}" style="margin-top:10px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <textarea name="content" rows="2" maxlength="500" placeholder="판매자와 소통해보세요" required></textarea>
+    <button type="submit">댓글 작성</button>
+  </form>
+  {% else %}
+    <p class="muted"><a href="{{ url_for('login') }}">로그인</a> 후 댓글을 쓸 수 있습니다.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+market.db
+.env
+venv/
+static/uploads/*
+!static/uploads/.gitkeep
+
+_server.log
+_server.err

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if q %}<p class="muted">"{{ q }}" 검색 결과 {{ items|length }}건</p>{% endif %}
+  {% if items %}
+  <div class="grid">
+    {% for it in items %}
+      <a href="{{ url_for('item_detail', item_id=it['id']) }}" class="card" style="color:inherit">
+        {% if it['image'] %}
+          <img class="item-img" src="{{ url_for('uploaded_file', name=it['image']) }}" alt="">
+        {% else %}
+          <div class="item-img"></div>
+        {% endif %}
+        <h3 style="margin:8px 0 4px">{{ it['title'] }}</h3>
+        <div class="price">{{ it['price'] }}원</div>
+        <div class="muted">판매자: {{ it['seller'] }}</div>
+      </a>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="card">등록된 상품이 없습니다.</div>
+  {% endif %}
+{% endblock %}

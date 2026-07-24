@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}지갑{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>내 지갑</h2>
+  <div class="price" style="font-size:26px">{{ me['balance'] }}원</div>
+</div>
+
+<div class="card" style="max-width:420px">
+  <h3>송금</h3>
+  <form method="post" action="{{ url_for('wallet') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>받는 사람 (아이디)</label>
+    <input type="text" name="to" required>
+    <label>금액 (원)</label>
+    <input type="number" name="amount" min="1" step="1" required>
+    <button type="submit" style="margin-top:8px">보내기</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>거래 내역</h3>
+  <table>
+    <tr><th>일시</th><th>보낸이</th><th>받는이</th><th>금액</th></tr>
+    {% for t in history %}
+      <tr>
+        <td class="muted">{{ t['created_at'] }}</td>
+        <td>{{ t['s_name'] }}</td>
+        <td>{{ t['r_name'] }}</td>
+        <td class="price">{{ t['amount'] }}원</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">내역이 없습니다.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

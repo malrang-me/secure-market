@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}상품 등록{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:20px auto">
+  <h2>상품 등록</h2>
+  <form method="post" action="{{ url_for('item_new') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>제목</label>
+    <input type="text" name="title" maxlength="100" required>
+    <label>설명</label>
+    <textarea name="description" rows="5" maxlength="2000" required></textarea>
+    <label>가격 (원)</label>
+    <input type="number" name="price" min="0" step="1" required>
+    <label>이미지 (png/jpg/gif/webp, 3MB 이하)</label>
+    <input type="file" name="image" accept="image/*">
+    <button type="submit" style="margin-top:8px">등록</button>
+  </form>
+</div>
+{% endblock %}

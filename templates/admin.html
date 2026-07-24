@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}관리자{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>관리자 대시보드</h2>
+</div>
+
+<div class="card">
+  <h3>신고 ({{ reports|length }})</h3>
+  <table>
+    <tr><th>대상</th><th>사유</th><th>일시</th><th></th></tr>
+    {% for r in reports %}
+      <tr>
+        <td>{{ r['target_type'] }} #{{ r['target_id'] }}</td>
+        <td>{{ r['reason'] }}</td>
+        <td class="muted">{{ r['created_at'] }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_resolve_report', report_id=r['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="gray" type="submit">처리</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="4" class="muted">신고 없음</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h3>사용자</h3>
+  <table>
+    <tr><th>ID</th><th>아이디</th><th>잔액</th><th>상태</th><th></th></tr>
+    {% for u in users %}
+      <tr>
+        <td>{{ u['id'] }}</td>
+        <td>{{ u['username'] }}{% if u['is_admin'] %} (관리자){% endif %}</td>
+        <td>{{ u['balance'] }}</td>
+        <td>{% if u['is_blocked'] %}차단됨{% else %}정상{% endif %}</td>
+        <td>
+          {% if not u['is_admin'] %}
+          <form method="post" action="{{ url_for('admin_block_user', user_id=u['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="{% if u['is_blocked'] %}gray{% else %}danger{% endif %}" type="submit">
+              {% if u['is_blocked'] %}차단해제{% else %}차단{% endif %}
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h3>상품</h3>
+  <table>
+    <tr><th>ID</th><th>제목</th><th>판매자</th><th>상태</th><th></th></tr>
+    {% for it in items %}
+      <tr>
+        <td>{{ it['id'] }}</td>
+        <td><a href="{{ url_for('item_detail', item_id=it['id']) }}">{{ it['title'] }}</a></td>
+        <td>{{ it['seller'] }}</td>
+        <td>{% if it['is_blocked'] %}차단됨{% else %}정상{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_block_item', item_id=it['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="{% if it['is_blocked'] %}gray{% else %}danger{% endif %}" type="submit">
+              {% if it['is_blocked'] %}차단해제{% else %}차단{% endif %}
+            </button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
